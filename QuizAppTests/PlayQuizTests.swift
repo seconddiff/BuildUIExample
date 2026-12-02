@@ -50,6 +50,16 @@ struct PlayQuizTests {
         await play.finish()
     }
 
+    @Test func aQuizThatIsNotThereGoesBack() async {
+        let play = TestViewStateProvider(of: PlayQuiz(), initialState: .init(quizID: 99)) {
+            $0[QuizStore.self] = loadedStore()
+            $0[Ticker.self] = .testValue
+        }
+        await play.trigger(.appeared)
+        play.receiveNavigation(to: .previousScreen)
+        await play.finish()   // and no timer was started
+    }
+
     @Test func quitting() async {
         let play = TestViewStateProvider(of: PlayQuiz(), initialState: .init(quizID: 1)) {
             $0[QuizStore.self] = loadedStore()

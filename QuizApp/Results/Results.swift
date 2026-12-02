@@ -9,11 +9,8 @@ struct Results: Updater {
         let total: Int
 
         var message: String {
-            switch score {
-            case total where total > 0: "Perfect!"
-            case 0: "Better luck next time."
-            default: "Well done."
-            }
+            if score == 0 { return "Better luck next time." }
+            return score == total ? "Perfect!" : "Well done."
         }
     }
 

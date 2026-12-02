@@ -36,6 +36,9 @@ struct PlayQuiz: Updater {
         switch action {
         case .appeared:
             state.quiz = quizStore.quizzes.value.first { $0.id == state.quizID }
+            guard state.question != nil else {
+                return .navigate(to: .previousScreen)   // not found, or no questions
+            }
             return startTimer(&state)
 
         case .answerTapped(let answer):

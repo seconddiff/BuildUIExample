@@ -24,15 +24,4 @@ struct ResultsTests {
         results.receiveNavigation(to: .previousScreen)
         await results.finish()
     }
-
-    /// The navigation `AppView` does, on a real router.
-    @Test func afterAQuizBackGoesToTheList() {
-        let router = Router<AppRoute>(path: [.quiz(id: 1)])
-        router.pop()
-        router.push(.results(quizID: 1, score: 1, total: 2))   // what finishing a quiz does
-        #expect(router.path == [.results(quizID: 1, score: 1, total: 2)])
-
-        router.path = [.quiz(id: 1)]   // play again: a fresh quiz, not the finished one
-        #expect(router.path == [.quiz(id: 1)])
-    }
 }

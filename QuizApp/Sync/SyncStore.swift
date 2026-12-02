@@ -19,6 +19,9 @@ nonisolated struct SyncAPI: Sendable {
         if Int.random(in: 0..<3) == 0 { throw Offline() }
     })
     static let instant = SyncAPI(upload: { _ in })
+
+    /// Takes a moment and always succeeds.
+    static let preview = SyncAPI(upload: { _ in try await Task.sleep(for: .seconds(1.5)) })
 }
 
 /// Syncs quizzes in the background, and tells everyone listening what happened.
@@ -35,6 +38,8 @@ final class SyncStore: DependencyKey {
         do {
             try await api.upload(quizzes)
             events.send(.finished)
+        } catch is CancellationError {
+            return   // a newer sync replaced this one: it did not fail
         } catch {
             events.send(.failed(reason: "You seem to be offline."))
         }
@@ -42,5 +47,5 @@ final class SyncStore: DependencyKey {
 
     static let liveValue = SyncStore(api: .live)
     static let testValue = SyncStore(api: .instant)
-    static let previewValue = SyncStore(api: .live)
+    static let previewValue = SyncStore(api: .preview)
 }

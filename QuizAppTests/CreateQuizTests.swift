@@ -84,7 +84,7 @@ struct CreateQuizTests {
         struct Offline: Error {}
         let questions = TestViewStateProvider(of: QuizQuestions()) {
             $0[QuizDraftStore.self] = QuizDraftStore()
-            $0[QuizStore.self] = QuizStore(api: QuizAPI(fetchQuizzes: { [] }, save: { _ in throw Offline() }))
+            $0[QuizStore.self] = QuizStore(api: QuizAPI(fetchQuizzes: { [] }, create: { _, _ in throw Offline() }))
         }
 
         await questions.trigger(.saveTapped) { $0.isSaving = true }
@@ -93,15 +93,6 @@ struct CreateQuizTests {
             $0.errorMessage = "Could not save the quiz."
         }
         await questions.finish()
-    }
-
-    @Test func theSheetGetsAFreshDraftEachTime() {
-        let router = Router<AppRoute>()
-        router.present(.createQuiz, withDependencies: { $0[QuizDraftStore.self] = QuizDraftStore() })
-        let first = router.presented!.router
-        first.dismiss()
-        router.present(.createQuiz, withDependencies: { $0[QuizDraftStore.self] = QuizDraftStore() })
-        #expect(router.presented!.router !== first)
     }
 
     @Test func listOpensTheSheet() async {

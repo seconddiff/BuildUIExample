@@ -79,10 +79,15 @@ struct QuizListView: View {
             }
         }
         .overlay {
-            if provider.isLoading, provider.quizzes.isEmpty {
-                ProgressView()
-            } else if let errorMessage = provider.errorMessage {
-                ContentUnavailableView(errorMessage, systemImage: "wifi.slash")
+            if provider.quizzes.isEmpty {
+                if provider.isLoading {
+                    ProgressView()
+                } else if let errorMessage = provider.errorMessage {
+                    ContentUnavailableView(errorMessage, systemImage: "wifi.slash")
+                } else {
+                    ContentUnavailableView("No Quizzes", systemImage: "questionmark.circle",
+                                           description: Text("Tap + to create one."))
+                }
             }
         }
         .navigationTitle("Quizzes")

@@ -12,12 +12,10 @@ final class SyncUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Syncing…"].waitForExistence(timeout: 2))
 
         // The live sync sometimes fails on purpose.
-        let synced = app.staticTexts["Synced"]
-        let failed = app.staticTexts["You seem to be offline."]
-        let ended = NSPredicate { _, _ in synced.exists || failed.exists }
-        wait(for: [XCTNSPredicateExpectation(predicate: ended, object: nil)], timeout: 5)
-
-        let hidden = NSPredicate { _, _ in !synced.exists && !failed.exists }
-        wait(for: [XCTNSPredicateExpectation(predicate: hidden, object: nil)], timeout: 5)
+        let ended = app.staticTexts
+            .matching(NSPredicate(format: "label IN %@", ["Synced", "You seem to be offline."]))
+            .firstMatch
+        XCTAssertTrue(ended.waitForExistence(timeout: 5), "the sync ends")
+        XCTAssertTrue(ended.waitForNonExistence(timeout: 5), "the banner hides")
     }
 }

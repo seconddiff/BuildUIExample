@@ -18,8 +18,7 @@ final class QuizStore: DependencyKey {
 
     /// Saves a new quiz, and tells every screen.
     func add(title: String, questions: [Question]) async throws -> Quiz {
-        let id = (quizzes.value.map(\.id).max() ?? 0) + 1
-        let quiz = try await api.save(Quiz(id: id, title: title, questions: questions))
+        let quiz = try await api.create(title, questions)
         quizzes.update { $0.append(quiz) }
         return quiz
     }

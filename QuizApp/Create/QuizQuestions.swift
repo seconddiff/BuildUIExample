@@ -13,7 +13,7 @@ struct QuizQuestions: Updater {
         var errorMessage: String?
 
         var canAddQuestion: Bool {
-            !questionText.isEmpty && answers.allSatisfy { !$0.isEmpty }
+            ([questionText] + answers).allSatisfy { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
         }
         var canSave: Bool { !questions.isEmpty && !isSaving }
     }
@@ -122,6 +122,7 @@ struct QuizQuestionsView: View {
             }
         }
         .navigationTitle(provider.title)
+        .navigationBarBackButtonHidden(provider.isSaving)   // leaving mid-save would strand the sheet
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 if provider.isSaving {

@@ -29,6 +29,7 @@ final class CreateQuizUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Capital of Italy?"].waitForExistence(timeout: 2))
 
         app.buttons["Save"].tap()
+        XCTAssertFalse(app.navigationBars["Europe"].buttons["New Quiz"].exists, "no going back mid-save")
         let europe = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Europe'")).firstMatch
         XCTAssertTrue(europe.waitForExistence(timeout: 5), "the sheet closes and the list shows the new quiz")
     }
