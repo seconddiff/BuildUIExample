@@ -18,7 +18,7 @@ open QuizApp.xcodeproj
 
 Run `xcodegen` again after adding or removing files.
 
-The feature packages in `Modules/` show up in Xcode under Package Dependencies.
+The packages in `Modules/` show up in Xcode under Package Dependencies.
 `remove-packages-group.py`, which `xcodegen` runs after generating, keeps them out of the file list.
 
 Testing the `QuizApp` scheme runs `QuizAppUITests`, which taps through the app on a simulator.
