@@ -24,5 +24,6 @@ Run `xcodegen` again after adding or removing files.
 |---|---|
 | Quiz list | A store with `Shared`, `.listen`, `.onLoad`, pull to refresh with `triggerAndWait`, navigation |
 | Play quiz | Reading a store in `update`, a countdown with `.listen` and `cancelInFlight`, a `Ticker` dependency tests control, `.merge` to stop the timer and navigate |
+| Results | State from the route, navigation the router turns into "replace" and "start over" |
 
 More screens are coming.

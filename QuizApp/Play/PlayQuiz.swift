@@ -25,7 +25,7 @@ struct PlayQuiz: Updater {
     }
 
     enum NavigationAction: Equatable {
-        case results(score: Int, total: Int)
+        case results(quizID: Quiz.ID, score: Int, total: Int)
         case previousScreen
     }
 
@@ -57,7 +57,7 @@ struct PlayQuiz: Updater {
         state.questionIndex += 1
         guard state.question != nil else {
             let total = state.quiz?.questions.count ?? 0
-            return .merge(.cancel(id: "timer"), .navigate(to: .results(score: state.score, total: total)))
+            return .merge(.cancel(id: "timer"), .navigate(to: .results(quizID: state.quizID, score: state.score, total: total)))
         }
         return startTimer(&state)
     }

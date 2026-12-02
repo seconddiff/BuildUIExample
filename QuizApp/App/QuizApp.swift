@@ -26,12 +26,24 @@ struct AppView: View {
             case .quiz(let id):
                 PlayQuizView(provider: ViewStateProvider(of: PlayQuiz(), initialState: .init(quizID: id)) { navigationAction in
                     switch navigationAction {
-                    case .results(let score, let total): router.push(.results(score: score, total: total))
+                    case .results(let quizID, let score, let total):
+                        // In place of the finished quiz, so back goes to the list.
+                        router.pop()
+                        router.push(.results(quizID: quizID, score: score, total: total))
+                    case .previousScreen:
+                        router.back()
+                    }
+                })
+            case .results(let quizID, let score, let total):
+                ResultsView(provider: ViewStateProvider(
+                    of: Results(),
+                    initialState: .init(quizID: quizID, score: score, total: total)
+                ) { navigationAction in
+                    switch navigationAction {
+                    case .quiz(let id): router.path = [.quiz(id: id)]   // a fresh attempt
                     case .previousScreen: router.back()
                     }
                 })
-            case .results(let score, let total):
-                Text("\(score) of \(total)")   // the results screen comes next
             }
         }
     }

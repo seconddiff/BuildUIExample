@@ -25,7 +25,7 @@ struct PlayQuizTests {
         await play.trigger(.answerTapped(2)) {   // Kyoto: wrong, and the last question
             $0.questionIndex = 2
         }
-        play.receiveNavigation(to: .results(score: 1, total: 2))
+        play.receiveNavigation(to: .results(quizID: 1, score: 1, total: 2))
         await play.finish()   // the timer was stopped
     }
 
@@ -46,7 +46,7 @@ struct PlayQuizTests {
             $0.secondsLeft = 0
             $0.questionIndex = 1
         }
-        play.receiveNavigation(to: .results(score: 0, total: 1))
+        play.receiveNavigation(to: .results(quizID: 2, score: 0, total: 1))
         await play.finish()
     }
 
