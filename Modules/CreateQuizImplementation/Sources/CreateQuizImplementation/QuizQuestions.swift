@@ -62,7 +62,11 @@ struct QuizQuestions: Updater {
             return .none
 
         case .addQuestionTapped:
-            let question = Question(text: state.questionText, answers: state.answers, correctAnswer: state.correctAnswer)
+            let question = Question(
+                text: state.questionText,
+                answers: state.answers,
+                correctAnswer: state.correctAnswer
+            )
             draftStore.draft.update { $0.questions.append(question) }   // shown through draftChanged
             state.questionText = ""
             state.answers = ["", "", ""]
@@ -106,13 +110,19 @@ struct QuizQuestionsView: View {
                 }
             }
             Section("New question") {
-                TextField("Question", text: model.binding(\.questionText, onChange: QuizQuestions.Action.questionTextChanged))
+                TextField(
+                    "Question",
+                    text: model.binding(\.questionText, onChange: QuizQuestions.Action.questionTextChanged)
+                )
                 ForEach(0..<3, id: \.self) { index in
                     TextField("Answer \(index + 1)", text: model.binding(\.answers[index]) {
                         .answerChanged(index: index, text: $0)
                     })
                 }
-                Picker("Correct answer", selection: model.binding(\.correctAnswer, onChange: QuizQuestions.Action.correctAnswerChanged)) {
+                Picker(
+                    "Correct answer",
+                    selection: model.binding(\.correctAnswer, onChange: QuizQuestions.Action.correctAnswerChanged)
+                ) {
                     ForEach(0..<3, id: \.self) { Text("Answer \($0 + 1)").tag($0) }
                 }
                 Button("Add question") { model.trigger(.addQuestionTapped) }

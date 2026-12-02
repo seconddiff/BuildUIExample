@@ -6,6 +6,7 @@ import BuildUI
 /// A `DependencyInterface`: features read it with `@Dependency(QuizStore.self)` importing only
 /// this module, and its live value, which talks to the server, is in `QuizKitImplementation`.
 public final class QuizStore: DependencyInterface {
+    /// Every quiz, kept up to date: listen to it with `.listen(to: quizStore.quizzes.values(), …)`.
     public let quizzes = Shared<[Quiz]>([])
     private let api: QuizAPI
 

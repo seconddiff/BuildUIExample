@@ -2,6 +2,7 @@ import BuildUI
 
 /// Ticks once a second while someone listens. A dependency, so tests tick when they choose.
 public nonisolated struct Ticker: DependencyKey {
+    /// A new stream of ticks for each listener, ending when the listener stops.
     public var ticks: @Sendable () -> AsyncStream<Void>
 
     public init(ticks: @escaping @Sendable () -> AsyncStream<Void>) {

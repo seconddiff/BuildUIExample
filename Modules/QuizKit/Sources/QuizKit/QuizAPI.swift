@@ -3,6 +3,7 @@
 ///
 /// `nonisolated` because a dependency's `liveValue` is built from it, off the main actor.
 public nonisolated struct QuizAPI: Sendable {
+    /// Every quiz the server has.
     public var fetchQuizzes: @Sendable () async throws -> [Quiz]
     /// Saves a new quiz. The server gives it its ID, so two saves never get the same one.
     public var create: @Sendable (_ title: String, _ questions: [Question]) async throws -> Quiz
@@ -52,6 +53,7 @@ actor InMemoryQuizServer {
 }
 
 extension Quiz {
+    /// The quizzes a new pretend server starts with.
     public nonisolated static let samples = [
         Quiz(id: 1, title: "Capitals", questions: [
             Question(text: "Capital of France?", answers: ["Lyon", "Paris", "Nice"], correctAnswer: 1),

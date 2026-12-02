@@ -18,7 +18,11 @@ let package = Package(
         .package(url: "https://github.com/seconddiff/BuildUI", exact: "0.3.0"),
     ],
     targets: [
-        .target(name: "QuizKit", dependencies: [.product(name: "BuildUI", package: "BuildUI")], swiftSettings: settings),
+        .target(
+            name: "QuizKit",
+            dependencies: [.product(name: "BuildUI", package: "BuildUI")],
+            swiftSettings: settings
+        ),
         .testTarget(name: "QuizKitTests", dependencies: ["QuizKit"], swiftSettings: settings),
     ]
 )

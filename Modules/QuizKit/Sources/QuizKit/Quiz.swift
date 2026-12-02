@@ -11,9 +11,11 @@ public nonisolated struct Quiz: Identifiable, Equatable, Sendable {
     }
 }
 
+/// One question of a quiz, with its possible answers.
 public nonisolated struct Question: Equatable, Sendable {
     public var text: String
     public var answers: [String]
+    /// The index in `answers` of the right one.
     public var correctAnswer: Int
 
     public init(text: String, answers: [String], correctAnswer: Int) {

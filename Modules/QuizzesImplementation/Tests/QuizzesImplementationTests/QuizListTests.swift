@@ -1,7 +1,7 @@
 import BuildUITesting
+import QuizKit
 import Testing
 @testable import QuizzesImplementation
-import QuizKit
 
 @MainActor
 struct QuizListTests {

@@ -1,9 +1,9 @@
 import BuildUI
-import os
 import BuildUITesting
+import os
+import QuizKit
 import Testing
 @testable import QuizzesImplementation
-import QuizKit
 
 @MainActor
 struct SyncBannerTests {
