@@ -1,31 +1,39 @@
 import Foundation
 
 /// What can go wrong talking to the server, whatever the request.
-nonisolated enum ServerError: Error, Equatable {
+public nonisolated enum ServerError: Error, Equatable {
     case offline
     case invalidResponse
     case status(Int)
 }
 
-/// The quiz backend: builds requests, sends them, checks the answer and decodes it.
-nonisolated struct Server: Sendable {
-    let host: String
-    var send: @Sendable (URLRequest) async throws -> (Data, URLResponse) = {
-        try await URLSession.shared.data(for: $0)
+/// A backend: builds requests, sends them, checks the answer and decodes it.
+public nonisolated struct Server: Sendable {
+    /// The backend's host name, such as `api.example.com`. Requests go to it over HTTPS.
+    public let host: String
+    private let send: @Sendable (URLRequest) async throws -> (Data, URLResponse)
+
+    /// - Parameters:
+    ///   - host: The backend's host name.
+    ///   - send: Sends a request and returns the answer. `URLSession` when left out; tests and
+    ///     pretend backends answer here instead.
+    public init(
+        host: String,
+        send: @escaping @Sendable (URLRequest) async throws -> (Data, URLResponse) = {
+            try await URLSession.shared.data(for: $0)
+        }
+    ) {
+        self.host = host
+        self.send = send
     }
 
-    /// The server the app talks to. There is no real one, so a `PretendBackend` answers in its
-    /// place; with a real server, leave out `send` and `URLSession` sends the requests.
-    static let quizzes: Server = {
-        let backend = PretendBackend(delay: .milliseconds(600))
-        return Server(host: "quizzes.example.com", send: { try await backend.respond(to: $0) })
-    }()
-
-    func get<Response: Decodable>(_ path: String) async throws -> Response {
+    /// Gets `path` and decodes the JSON answer.
+    public func get<Response: Decodable>(_ path: String) async throws -> Response {
         try JSONDecoder().decode(Response.self, from: try await data(for: request(path, method: "GET")))
     }
 
-    func post<Response: Decodable>(_ path: String, body: some Encodable) async throws -> Response {
+    /// Posts `body` as JSON to `path` and decodes the JSON answer.
+    public func post<Response: Decodable>(_ path: String, body: some Encodable) async throws -> Response {
         var request = try request(path, method: "POST")
         request.httpBody = try JSONEncoder().encode(body)
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")

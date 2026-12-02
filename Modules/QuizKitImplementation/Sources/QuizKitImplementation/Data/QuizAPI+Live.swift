@@ -1,3 +1,4 @@
+import Networking
 import QuizKit
 
 nonisolated extension QuizAPI {

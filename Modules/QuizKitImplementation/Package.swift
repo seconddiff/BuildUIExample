@@ -15,6 +15,8 @@ let package = Package(
     products: [.library(name: "QuizKitImplementation", targets: ["QuizKitImplementation"])],
     dependencies: [
         .package(url: "https://github.com/seconddiff/BuildUI", exact: "0.3.0"),
+        .package(path: "../Networking"),
+        .package(path: "../PretendBackend"),
         .package(path: "../QuizKit"),
     ],
     targets: [
@@ -22,6 +24,8 @@ let package = Package(
             name: "QuizKitImplementation",
             dependencies: [
                 .product(name: "BuildUI", package: "BuildUI"),
+                .product(name: "Networking", package: "Networking"),
+                .product(name: "PretendBackend", package: "PretendBackend"),
                 .product(name: "QuizKit", package: "QuizKit"),
             ],
             swiftSettings: settings
@@ -30,6 +34,8 @@ let package = Package(
             name: "QuizKitImplementationTests",
             dependencies: [
                 "QuizKitImplementation",
+                .product(name: "Networking", package: "Networking"),
+                .product(name: "PretendBackend", package: "PretendBackend"),
                 .product(name: "QuizKit", package: "QuizKit"),
             ],
             swiftSettings: settings

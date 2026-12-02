@@ -1,5 +1,5 @@
-/// Where quizzes are kept. The live one is in `QuizKitImplementation`; this module only has
-/// pretend servers in memory, for tests and previews.
+/// Where quizzes are kept. The live one, talking to the server, is in `QuizKitImplementation`;
+/// this module only has `instant`, in memory, for tests and previews.
 ///
 /// `nonisolated` because a dependency's `liveValue` is built from it, off the main actor.
 public nonisolated struct QuizAPI: Sendable {
@@ -16,44 +16,30 @@ public nonisolated struct QuizAPI: Sendable {
         self.create = create
     }
 
-    /// Answers at once. A new server each time, so tests never see each other's quizzes.
-    public static var instant: QuizAPI { .inMemory(delay: .zero) }
-
-    /// A pretend server that keeps quizzes in memory, starting with the samples, and waits
-    /// `delay` before each answer.
-    public static func inMemory(delay: Duration) -> QuizAPI {
-        let server = InMemoryQuizServer(delay: delay)
+    /// Keeps quizzes in memory and answers at once, starting with the samples: for tests and
+    /// previews. A new list each time, so tests never see each other's quizzes.
+    public static var instant: QuizAPI {
+        let quizzes = QuizList()
         return QuizAPI(
-            fetchQuizzes: { try await server.quizzes() },
-            create: { try await server.create(title: $0, questions: $1) }
+            fetchQuizzes: { await quizzes.all },
+            create: { await quizzes.add(title: $0, questions: $1) }
         )
     }
 }
 
-/// The pretend server: keeps the quizzes, starting with the samples.
-actor InMemoryQuizServer {
-    private var stored = Quiz.samples
-    private let delay: Duration
+/// The quizzes behind `QuizAPI.instant`.
+private actor QuizList {
+    private(set) var all = Quiz.samples
 
-    init(delay: Duration) {
-        self.delay = delay
-    }
-
-    func quizzes() async throws -> [Quiz] {
-        try await Task.sleep(for: delay)
-        return stored
-    }
-
-    func create(title: String, questions: [Question]) async throws -> Quiz {
-        try await Task.sleep(for: delay)
-        let quiz = Quiz(id: (stored.map(\.id).max() ?? 0) + 1, title: title, questions: questions)
-        stored.append(quiz)
+    func add(title: String, questions: [Question]) -> Quiz {
+        let quiz = Quiz(id: (all.map(\.id).max() ?? 0) + 1, title: title, questions: questions)
+        all.append(quiz)
         return quiz
     }
 }
 
 extension Quiz {
-    /// The quizzes a new pretend server starts with.
+    /// The quizzes `instant` starts with, for tests and previews.
     public nonisolated static let samples = [
         Quiz(id: 1, title: "Capitals", questions: [
             Question(text: "Capital of France?", answers: ["Lyon", "Paris", "Nice"], correctAnswer: 1),

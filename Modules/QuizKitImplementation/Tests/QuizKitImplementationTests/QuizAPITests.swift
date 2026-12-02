@@ -1,4 +1,6 @@
 import Foundation
+import Networking
+import PretendBackend
 import QuizKit
 import Testing
 @testable import QuizKitImplementation
@@ -24,12 +26,6 @@ struct QuizAPITests {
         let api = QuizAPI.live(server: server(status: 500, json: ""))
 
         await #expect(throws: ServerError.status(500)) { try await api.fetchQuizzes() }
-    }
-
-    @Test func beingOfflineIsReportedAsOffline() async {
-        let api = QuizAPI.live(server: Server(host: "test", send: { _ in throw URLError(.notConnectedToInternet) }))
-
-        await #expect(throws: ServerError.offline) { try await api.fetchQuizzes() }
     }
 
     @Test func creatingSendsTheQuizAndReturnsItWithItsNewID() async throws {

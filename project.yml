@@ -12,6 +12,10 @@ packages:
     url: https://github.com/seconddiff/BuildUI
     exactVersion: 0.3.0   # bump with each BuildUI release, here and in Modules/*/Package.swift
   # One package per module: each feature's contracts and implementation are separate packages.
+  Networking:
+    path: Modules/Networking
+  PretendBackend:
+    path: Modules/PretendBackend
   QuizKit:
     path: Modules/QuizKit
   QuizKitImplementation:
