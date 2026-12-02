@@ -1,0 +1,91 @@
+import BuildUI
+import SwiftUI
+
+/// The first screen: every quiz, kept up to date by the store.
+struct QuizList: Updater {
+    struct State: DefaultStateEquatable {
+        var quizzes: [Quiz] = []
+        var isLoading = false
+        var errorMessage: String?
+    }
+
+    enum Action: Equatable {
+        case appeared
+        case refreshRequested
+        case quizzesChanged([Quiz])
+        case loaded
+        case loadFailed(String)
+        case quizTapped(Quiz.ID)
+    }
+
+    enum NavigationAction: Equatable {
+        case quiz(id: Quiz.ID)
+    }
+
+    @Dependency(QuizStore.self) var quizStore
+
+    func update(_ state: inout State, with action: Action) -> Command<Self> {
+        switch action {
+        case .appeared:
+            return .listen(to: quizStore.quizzes.values(), onEach: Action.quizzesChanged)
+                .cancellable(id: "quizzes", cancelInFlight: true)
+        case .refreshRequested:
+            state.isLoading = true
+            state.errorMessage = nil
+            return .run { [quizStore] trigger in
+                do {
+                    try await quizStore.load()
+                    await trigger(.loaded)
+                } catch {
+                    await trigger(.loadFailed("Could not load quizzes."))
+                }
+            }
+            .cancellable(id: "refresh", cancelInFlight: true)
+        case .quizzesChanged(let quizzes):
+            state.quizzes = quizzes
+            return .none
+        case .loaded:
+            state.isLoading = false
+            return .none
+        case .loadFailed(let message):
+            state.isLoading = false
+            state.errorMessage = message
+            return .none
+        case .quizTapped(let id):
+            return .navigate(to: .quiz(id: id))
+        }
+    }
+}
+
+struct QuizListView: View {
+    let provider: ViewStateProviderOf<QuizList>
+
+    var body: some View {
+        List(provider.quizzes) { quiz in
+            Button {
+                provider.trigger(.quizTapped(quiz.id))
+            } label: {
+                LabeledContent(quiz.title, value: "\(quiz.questions.count) questions")
+            }
+        }
+        .overlay {
+            if provider.isLoading, provider.quizzes.isEmpty {
+                ProgressView()
+            } else if let errorMessage = provider.errorMessage {
+                ContentUnavailableView(errorMessage, systemImage: "wifi.slash")
+            }
+        }
+        .navigationTitle("Quizzes")
+        .refreshable { await provider.triggerAndWait(.refreshRequested) }
+        .onLoad {
+            provider.trigger(.appeared)
+            provider.trigger(.refreshRequested)
+        }
+    }
+}
+
+#Preview {
+    NavigationStack {
+        QuizListView(provider: ViewStateProvider(of: QuizList()))
+    }
+}

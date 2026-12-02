@@ -1,0 +1,27 @@
+# BuildUI Example
+
+A small quiz app built with [BuildUI](https://github.com/seconddiff/BuildUI), to show its pieces
+working together in a real app.
+
+It is compiled like a new Xcode 26 app: main actor by default, with approachable concurrency.
+
+## Run it
+
+The Xcode project is generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen),
+so it is not in the repo:
+
+```sh
+brew install xcodegen
+xcodegen
+open QuizApp.xcodeproj
+```
+
+Run `xcodegen` again after adding or removing files.
+
+## What it shows
+
+| Screen | BuildUI |
+|---|---|
+| Quiz list | A store with `Shared`, `.listen`, `.onLoad`, pull to refresh with `triggerAndWait`, navigation |
+
+More screens are coming.
