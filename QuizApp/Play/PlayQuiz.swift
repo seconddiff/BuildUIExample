@@ -71,7 +71,7 @@ struct PlayQuiz: Updater {
 }
 
 struct PlayQuizView: View {
-    let provider: ViewStateProviderOf<PlayQuiz>
+    @State var provider: ViewStateProviderOf<PlayQuiz>
 
     var body: some View {
         VStack(spacing: 24) {

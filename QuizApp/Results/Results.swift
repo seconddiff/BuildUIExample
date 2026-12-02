@@ -38,7 +38,7 @@ struct Results: Updater {
 }
 
 struct ResultsView: View {
-    let provider: ViewStateProviderOf<Results>
+    @State var provider: ViewStateProviderOf<Results>
 
     var body: some View {
         VStack(spacing: 16) {

@@ -58,7 +58,7 @@ struct QuizList: Updater {
 }
 
 struct QuizListView: View {
-    let provider: ViewStateProviderOf<QuizList>
+    @State var provider: ViewStateProviderOf<QuizList>
 
     var body: some View {
         List(provider.quizzes) { quiz in

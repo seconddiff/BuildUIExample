@@ -18,6 +18,8 @@ open QuizApp.xcodeproj
 
 Run `xcodegen` again after adding or removing files.
 
+`QuizAppTests` tests each screen's updater; `QuizAppUITests` taps through the app on a simulator.
+
 ## What it shows
 
 | Screen | BuildUI |

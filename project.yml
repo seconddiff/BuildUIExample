@@ -47,11 +47,23 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: YES
 
+  QuizAppUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [QuizAppUITests]
+    dependencies:
+      - target: QuizApp
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated   # XCTestCase cannot be main-actor
+
 schemes:
   QuizApp:
     build:
       targets:
         QuizApp: all
         QuizAppTests: [test]
+        QuizAppUITests: [test]
     test:
-      targets: [QuizAppTests]
+      targets: [QuizAppTests, QuizAppUITests]
