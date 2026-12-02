@@ -17,6 +17,7 @@ struct QuizList: Updater {
         case loadFailed(String)
         case quizTapped(Quiz.ID)
         case createTapped
+        case syncTapped
     }
 
     enum NavigationAction: Equatable {
@@ -25,6 +26,7 @@ struct QuizList: Updater {
     }
 
     @Dependency(QuizStore.self) var quizStore
+    @Dependency(SyncStore.self) var syncStore
 
     func update(_ state: inout State, with action: Action) -> Command<Self> {
         switch action {
@@ -57,6 +59,10 @@ struct QuizList: Updater {
             return .navigate(to: .quiz(id: id))
         case .createTapped:
             return .navigate(to: .createQuiz)
+        case .syncTapped:
+            let quizzes = state.quizzes
+            return .run { [syncStore] _ in await syncStore.sync(quizzes) }   // the banner shows how it goes
+                .cancellable(id: "sync", cancelInFlight: true)
         }
     }
 }
@@ -81,7 +87,17 @@ struct QuizListView: View {
         }
         .navigationTitle("Quizzes")
         .toolbar {
-            Button("New Quiz", systemImage: "plus") { provider.trigger(.createTapped) }
+            ToolbarItem(placement: .topBarLeading) {
+                Button("Sync") { provider.trigger(.syncTapped) }
+            }
+            ToolbarItem(placement: .primaryAction) {
+                Button("New Quiz", systemImage: "plus") { provider.trigger(.createTapped) }
+            }
+        }
+        .safeAreaInset(edge: .bottom) {
+            // A component with its own provider. It only uses global dependencies, so it can be
+            // created here, in the body.
+            SyncBannerView(provider: ViewStateProvider(of: SyncBanner()))
         }
         .refreshable { await provider.triggerAndWait(.refreshRequested) }
         .onLoad {

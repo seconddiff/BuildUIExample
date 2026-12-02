@@ -27,6 +27,6 @@ Run `xcodegen` again after adding or removing files.
 | Quiz list | A store with `Shared`, `.listen`, `.onLoad`, pull to refresh with `triggerAndWait`, navigation |
 | Play quiz | Reading a store in `update`, a countdown with `.listen` and `cancelInFlight`, a `Ticker` dependency tests control, `.merge` to stop the timer and navigate |
 | Results | State from the route, navigation the router turns into "replace" and "start over" |
+| Sync banner | `Broadcast` events from a `SyncStore`, a component with its own provider inside a screen, hiding with a cancellable timer |
 | New quiz (a sheet, 2 steps) | A scoped store shared by the sheet's screens, bindings, `keepsRunningAfterClose` for saving, the list updating through `QuizStore` |
 
-More screens are coming.
