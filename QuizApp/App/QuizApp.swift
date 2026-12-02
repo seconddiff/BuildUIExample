@@ -24,7 +24,14 @@ struct AppView: View {
         } destination: { route, router in
             switch route {
             case .quiz(let id):
-                Text("Quiz \(id)")   // the play screen comes next
+                PlayQuizView(provider: ViewStateProvider(of: PlayQuiz(), initialState: .init(quizID: id)) { navigationAction in
+                    switch navigationAction {
+                    case .results(let score, let total): router.push(.results(score: score, total: total))
+                    case .previousScreen: router.back()
+                    }
+                })
+            case .results(let score, let total):
+                Text("\(score) of \(total)")   // the results screen comes next
             }
         }
     }

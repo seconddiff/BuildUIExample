@@ -23,5 +23,6 @@ Run `xcodegen` again after adding or removing files.
 | Screen | BuildUI |
 |---|---|
 | Quiz list | A store with `Shared`, `.listen`, `.onLoad`, pull to refresh with `triggerAndWait`, navigation |
+| Play quiz | Reading a store in `update`, a countdown with `.listen` and `cancelInFlight`, a `Ticker` dependency tests control, `.merge` to stop the timer and navigate |
 
 More screens are coming.

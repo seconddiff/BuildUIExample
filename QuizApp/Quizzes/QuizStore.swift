@@ -19,4 +19,11 @@ final class QuizStore: DependencyKey {
     static let liveValue = QuizStore(api: .live)
     static let testValue = QuizStore(api: .instant)
     static let previewValue = QuizStore(api: .instant)
+
+    /// For previews of screens that expect the quizzes to be loaded already.
+    static var previewWithSamples: QuizStore {
+        let store = QuizStore(api: .instant)
+        store.quizzes.update { $0 = Quiz.samples }
+        return store
+    }
 }
