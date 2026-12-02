@@ -74,37 +74,37 @@ struct PlayQuiz: Updater {
 }
 
 struct PlayQuizView: View {
-    @State var provider: ViewStateProviderOf<PlayQuiz>
+    @State var model: ViewModelOf<PlayQuiz>
 
     var body: some View {
         VStack(spacing: 24) {
-            if let question = provider.question {
-                Text("\(provider.secondsLeft)s")
+            if let question = model.question {
+                Text("\(model.secondsLeft)s")
                     .font(.largeTitle.monospacedDigit())
-                    .foregroundStyle(provider.secondsLeft <= 3 ? .red : .primary)
+                    .foregroundStyle(model.secondsLeft <= 3 ? .red : .primary)
                 Text(question.text)
                     .font(.title2)
                 ForEach(question.answers.indices, id: \.self) { index in
                     Button(question.answers[index]) {
-                        provider.trigger(.answerTapped(index))
+                        model.trigger(.answerTapped(index))
                     }
                     .buttonStyle(.bordered)
                 }
             }
         }
         .padding()
-        .navigationTitle(provider.quiz?.title ?? "")
+        .navigationTitle(model.quiz?.title ?? "")
         .navigationBarBackButtonHidden()
         .toolbar {
-            Button("Quit") { provider.trigger(.quitTapped) }
+            Button("Quit") { model.trigger(.quitTapped) }
         }
-        .onLoad { provider.trigger(.appeared) }
+        .onLoad { model.trigger(.appeared) }
     }
 }
 
 #Preview {
     NavigationStack {
-        PlayQuizView(provider: ViewStateProvider(
+        PlayQuizView(model: ViewModel(
             of: PlayQuiz(),
             initialState: .init(quizID: 1),
             withDependencies: { $0[QuizStore.self] = .previewWithSamples }

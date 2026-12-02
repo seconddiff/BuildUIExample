@@ -16,7 +16,7 @@ struct AppView: View {
 
     var body: some View {
         RouterStack(router) {
-            QuizListView(provider: ViewStateProvider(of: QuizList()) { navigationAction in
+            QuizListView(model: ViewModel(of: QuizList()) { navigationAction in
                 switch navigationAction {
                 case .quiz(let id):
                     router.push(.quiz(id: id))
@@ -28,7 +28,7 @@ struct AppView: View {
         } destination: { route, router in
             switch route {
             case .quiz(let id):
-                PlayQuizView(provider: ViewStateProvider(of: PlayQuiz(), initialState: .init(quizID: id)) { navigationAction in
+                PlayQuizView(model: ViewModel(of: PlayQuiz(), initialState: .init(quizID: id)) { navigationAction in
                     switch navigationAction {
                     case .results(let quizID, let score, let total):
                         // In place of the finished quiz, so back goes to the list.
@@ -39,7 +39,7 @@ struct AppView: View {
                     }
                 })
             case .results(let quizID, let score, let total):
-                ResultsView(provider: ViewStateProvider(
+                ResultsView(model: ViewModel(
                     of: Results(),
                     initialState: .init(quizID: quizID, score: score, total: total)
                 ) { navigationAction in
@@ -49,14 +49,14 @@ struct AppView: View {
                     }
                 })
             case .createQuiz:
-                QuizDetailsView(provider: ViewStateProvider(of: QuizDetails()) { navigationAction in
+                QuizDetailsView(model: ViewModel(of: QuizDetails()) { navigationAction in
                     switch navigationAction {
                     case .questions: router.push(.createQuestions)
                     case .previousScreen: router.back()   // the sheet's first screen: closes it
                     }
                 })
             case .createQuestions:
-                QuizQuestionsView(provider: ViewStateProvider(of: QuizQuestions()) { navigationAction in
+                QuizQuestionsView(model: ViewModel(of: QuizQuestions()) { navigationAction in
                     switch navigationAction {
                     case .quizList: router.dismiss()
                     }

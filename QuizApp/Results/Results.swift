@@ -35,17 +35,17 @@ struct Results: Updater {
 }
 
 struct ResultsView: View {
-    @State var provider: ViewStateProviderOf<Results>
+    @State var model: ViewModelOf<Results>
 
     var body: some View {
         VStack(spacing: 16) {
-            Text("\(provider.score) of \(provider.total)")
+            Text("\(model.score) of \(model.total)")
                 .font(.system(size: 64, weight: .bold).monospacedDigit())
-            Text(provider.message)
+            Text(model.message)
                 .font(.title3)
-            Button("Play again") { provider.trigger(.playAgainTapped) }
+            Button("Play again") { model.trigger(.playAgainTapped) }
                 .buttonStyle(.borderedProminent)
-            Button("Done") { provider.trigger(.doneTapped) }
+            Button("Done") { model.trigger(.doneTapped) }
         }
         .navigationTitle("Results")
     }
@@ -53,7 +53,7 @@ struct ResultsView: View {
 
 #Preview {
     NavigationStack {
-        ResultsView(provider: ViewStateProvider(
+        ResultsView(model: ViewModel(
             of: Results(),
             initialState: .init(quizID: 1, score: 2, total: 2)
         ))

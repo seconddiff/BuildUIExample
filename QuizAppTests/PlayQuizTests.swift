@@ -12,7 +12,7 @@ struct PlayQuizTests {
     }
 
     @Test func playsToTheResults() async {
-        let play = TestViewStateProvider(of: PlayQuiz(), initialState: .init(quizID: 1)) {
+        let play = TestViewModel(of: PlayQuiz(), initialState: .init(quizID: 1)) {
             $0[QuizStore.self] = loadedStore()
             $0[Ticker.self] = .testValue
         }
@@ -31,7 +31,7 @@ struct PlayQuizTests {
 
     @Test func runningOutOfTimeMovesOn() async {
         let (ticks, tick) = AsyncStream<Void>.makeStream()
-        let play = TestViewStateProvider(of: PlayQuiz(), initialState: .init(quizID: 2)) {
+        let play = TestViewModel(of: PlayQuiz(), initialState: .init(quizID: 2)) {
             $0[QuizStore.self] = loadedStore()
             $0[Ticker.self] = Ticker(ticks: { ticks })
         }
@@ -51,7 +51,7 @@ struct PlayQuizTests {
     }
 
     @Test func aQuizThatIsNotThereGoesBack() async {
-        let play = TestViewStateProvider(of: PlayQuiz(), initialState: .init(quizID: 99)) {
+        let play = TestViewModel(of: PlayQuiz(), initialState: .init(quizID: 99)) {
             $0[QuizStore.self] = loadedStore()
             $0[Ticker.self] = .testValue
         }
@@ -61,7 +61,7 @@ struct PlayQuizTests {
     }
 
     @Test func quitting() async {
-        let play = TestViewStateProvider(of: PlayQuiz(), initialState: .init(quizID: 1)) {
+        let play = TestViewModel(of: PlayQuiz(), initialState: .init(quizID: 1)) {
             $0[QuizStore.self] = loadedStore()
             $0[Ticker.self] = .testValue
         }

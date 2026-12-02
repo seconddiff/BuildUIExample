@@ -9,7 +9,7 @@ struct SyncBannerTests {
     @Test func showsASuccessfulSyncThenHides() async {
         let syncStore = SyncStore(api: .instant)
         let (ticks, tick) = AsyncStream<Void>.makeStream()
-        let banner = TestViewStateProvider(of: SyncBanner()) {
+        let banner = TestViewModel(of: SyncBanner()) {
             $0[SyncStore.self] = syncStore
             $0[Ticker.self] = Ticker(ticks: { ticks })
         }
@@ -28,7 +28,7 @@ struct SyncBannerTests {
 
     @Test func showsAFailedSync() async {
         let syncStore = SyncStore(api: SyncAPI(upload: { _ in throw SyncAPI.Offline() }))
-        let banner = TestViewStateProvider(of: SyncBanner()) {
+        let banner = TestViewModel(of: SyncBanner()) {
             $0[SyncStore.self] = syncStore
             $0[Ticker.self] = .testValue   // never ticks: stays visible
         }
@@ -47,7 +47,7 @@ struct SyncBannerTests {
     @Test func aNewSyncKeepsTheBannerUp() async throws {
         let syncStore = SyncStore(api: .instant)
         let ticker = ManualTicker()
-        let banner = TestViewStateProvider(of: SyncBanner()) {
+        let banner = TestViewModel(of: SyncBanner()) {
             $0[SyncStore.self] = syncStore
             $0[Ticker.self] = ticker.ticker
         }
@@ -83,7 +83,7 @@ struct SyncBannerTests {
     @Test func theListStartsASync() async {
         let syncStore = SyncStore(api: .instant)
         var events = syncStore.events.values().makeAsyncIterator()
-        let list = TestViewStateProvider(of: QuizList()) {
+        let list = TestViewModel(of: QuizList()) {
             $0[QuizStore.self] = QuizStore(api: .instant)
             $0[SyncStore.self] = syncStore
         }

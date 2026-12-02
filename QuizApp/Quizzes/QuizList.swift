@@ -68,21 +68,21 @@ struct QuizList: Updater {
 }
 
 struct QuizListView: View {
-    @State var provider: ViewStateProviderOf<QuizList>
+    @State var model: ViewModelOf<QuizList>
 
     var body: some View {
-        List(provider.quizzes) { quiz in
+        List(model.quizzes) { quiz in
             Button {
-                provider.trigger(.quizTapped(quiz.id))
+                model.trigger(.quizTapped(quiz.id))
             } label: {
                 LabeledContent(quiz.title, value: "\(quiz.questions.count) questions")
             }
         }
         .overlay {
-            if provider.quizzes.isEmpty {
-                if provider.isLoading {
+            if model.quizzes.isEmpty {
+                if model.isLoading {
                     ProgressView()
-                } else if let errorMessage = provider.errorMessage {
+                } else if let errorMessage = model.errorMessage {
                     ContentUnavailableView(errorMessage, systemImage: "wifi.slash")
                 } else {
                     ContentUnavailableView("No Quizzes", systemImage: "questionmark.circle",
@@ -93,27 +93,27 @@ struct QuizListView: View {
         .navigationTitle("Quizzes")
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Button("Sync") { provider.trigger(.syncTapped) }
+                Button("Sync") { model.trigger(.syncTapped) }
             }
             ToolbarItem(placement: .primaryAction) {
-                Button("New Quiz", systemImage: "plus") { provider.trigger(.createTapped) }
+                Button("New Quiz", systemImage: "plus") { model.trigger(.createTapped) }
             }
         }
         .safeAreaInset(edge: .bottom) {
-            // A component with its own provider. It only uses global dependencies, so it can be
+            // A component with its own view model. It only uses global dependencies, so it can be
             // created here, in the body.
-            SyncBannerView(provider: ViewStateProvider(of: SyncBanner()))
+            SyncBannerView(model: ViewModel(of: SyncBanner()))
         }
-        .refreshable { await provider.triggerAndWait(.refreshRequested) }
+        .refreshable { await model.triggerAndWait(.refreshRequested) }
         .onLoad {
-            provider.trigger(.appeared)
-            provider.trigger(.refreshRequested)
+            model.trigger(.appeared)
+            model.trigger(.refreshRequested)
         }
     }
 }
 
 #Preview {
     NavigationStack {
-        QuizListView(provider: ViewStateProvider(of: QuizList()))
+        QuizListView(model: ViewModel(of: QuizList()))
     }
 }

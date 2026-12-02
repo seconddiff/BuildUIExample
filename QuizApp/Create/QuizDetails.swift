@@ -37,20 +37,20 @@ struct QuizDetails: Updater {
 }
 
 struct QuizDetailsView: View {
-    @State var provider: ViewStateProviderOf<QuizDetails>
+    @State var model: ViewModelOf<QuizDetails>
 
     var body: some View {
         Form {
-            TextField("Title", text: provider.binding(\.title, onChange: QuizDetails.Action.titleChanged))
+            TextField("Title", text: model.binding(\.title, onChange: QuizDetails.Action.titleChanged))
         }
         .navigationTitle("New Quiz")
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { provider.trigger(.cancelTapped) }
+                Button("Cancel") { model.trigger(.cancelTapped) }
             }
             ToolbarItem(placement: .confirmationAction) {
-                Button("Next") { provider.trigger(.nextTapped) }
-                    .disabled(!provider.canContinue)
+                Button("Next") { model.trigger(.nextTapped) }
+                    .disabled(!model.canContinue)
             }
         }
     }
@@ -58,6 +58,6 @@ struct QuizDetailsView: View {
 
 #Preview {
     NavigationStack {
-        QuizDetailsView(provider: ViewStateProvider(of: QuizDetails()))
+        QuizDetailsView(model: ViewModel(of: QuizDetails()))
     }
 }

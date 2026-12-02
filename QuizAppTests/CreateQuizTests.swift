@@ -9,7 +9,7 @@ struct CreateQuizTests {
 
     @Test func detailsWritesTheTitleToTheDraft() async {
         let draftStore = QuizDraftStore()
-        let details = TestViewStateProvider(of: QuizDetails()) { $0[QuizDraftStore.self] = draftStore }
+        let details = TestViewModel(of: QuizDetails()) { $0[QuizDraftStore.self] = draftStore }
 
         await details.trigger(.titleChanged("Europe")) { $0.title = "Europe" }
         #expect(draftStore.draft.value.title == "Europe")
@@ -21,7 +21,7 @@ struct CreateQuizTests {
 
     @Test func questionsAddsToTheDraftAndShowsIt() async {
         let draftStore = QuizDraftStore()
-        let questions = TestViewStateProvider(of: QuizQuestions()) {
+        let questions = TestViewModel(of: QuizQuestions()) {
             $0[QuizDraftStore.self] = draftStore
             $0[QuizStore.self] = QuizStore(api: .instant)
         }
@@ -46,8 +46,8 @@ struct CreateQuizTests {
 
     @Test func bothScreensShareOneDraft() async {
         let draftStore = QuizDraftStore()
-        let details = TestViewStateProvider(of: QuizDetails()) { $0[QuizDraftStore.self] = draftStore }
-        let questions = TestViewStateProvider(of: QuizQuestions()) {
+        let details = TestViewModel(of: QuizDetails()) { $0[QuizDraftStore.self] = draftStore }
+        let questions = TestViewModel(of: QuizQuestions()) {
             $0[QuizDraftStore.self] = draftStore
             $0[QuizStore.self] = QuizStore(api: .instant)
         }
@@ -67,7 +67,7 @@ struct CreateQuizTests {
         draftStore.draft.update { $0 = QuizDraft(title: "Europe", questions: [capital]) }
         let quizStore = QuizStore(api: .instant)
         quizStore.quizzes.update { $0 = Quiz.samples }
-        let questions = TestViewStateProvider(of: QuizQuestions()) {
+        let questions = TestViewModel(of: QuizQuestions()) {
             $0[QuizDraftStore.self] = draftStore
             $0[QuizStore.self] = quizStore
         }
@@ -82,7 +82,7 @@ struct CreateQuizTests {
 
     @Test func aFailedSaveShowsAnError() async {
         struct Offline: Error {}
-        let questions = TestViewStateProvider(of: QuizQuestions()) {
+        let questions = TestViewModel(of: QuizQuestions()) {
             $0[QuizDraftStore.self] = QuizDraftStore()
             $0[QuizStore.self] = QuizStore(api: QuizAPI(fetchQuizzes: { [] }, create: { _, _ in throw Offline() }))
         }
@@ -96,7 +96,7 @@ struct CreateQuizTests {
     }
 
     @Test func listOpensTheSheet() async {
-        let list = TestViewStateProvider(of: QuizList()) { $0[QuizStore.self] = QuizStore(api: .instant) }
+        let list = TestViewModel(of: QuizList()) { $0[QuizStore.self] = QuizStore(api: .instant) }
         await list.trigger(.createTapped)
         list.receiveNavigation(to: .createQuiz)
         await list.finish()

@@ -60,11 +60,11 @@ struct SyncBanner: Updater {
 }
 
 struct SyncBannerView: View {
-    @State var provider: ViewStateProviderOf<SyncBanner>
+    @State var model: ViewModelOf<SyncBanner>
 
     var body: some View {
         ZStack {
-            switch provider.status {
+            switch model.status {
             case .hidden:
                 EmptyView()
             case .syncing:
@@ -77,10 +77,10 @@ struct SyncBannerView: View {
             }
         }
         .font(.footnote)
-        .padding(.vertical, provider.status == .hidden ? 0 : 8)
+        .padding(.vertical, model.status == .hidden ? 0 : 8)
         .frame(maxWidth: .infinity)
-        .background(provider.status == .hidden ? AnyShapeStyle(.clear) : AnyShapeStyle(.bar))
-        .animation(.default, value: provider.status)
-        .onLoad { provider.trigger(.appeared) }
+        .background(model.status == .hidden ? AnyShapeStyle(.clear) : AnyShapeStyle(.bar))
+        .animation(.default, value: model.status)
+        .onLoad { model.trigger(.appeared) }
     }
 }

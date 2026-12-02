@@ -6,7 +6,7 @@ import Testing
 struct QuizListTests {
     @Test func showsWhatIsInTheStore() async {
         let store = QuizStore(api: .instant)
-        let list = TestViewStateProvider(of: QuizList()) { $0[QuizStore.self] = store }
+        let list = TestViewModel(of: QuizList()) { $0[QuizStore.self] = store }
 
         await list.trigger(.appeared)
         await list.receive(.quizzesChanged([]))   // the store's value now
@@ -19,7 +19,7 @@ struct QuizListTests {
 
     @Test func refreshingLoadsIntoTheStore() async {
         let store = QuizStore(api: .instant)
-        let list = TestViewStateProvider(of: QuizList()) { $0[QuizStore.self] = store }
+        let list = TestViewModel(of: QuizList()) { $0[QuizStore.self] = store }
 
         await list.trigger(.refreshRequested) { $0.isLoading = true }
         await list.receive(.loaded) { $0.isLoading = false }
@@ -31,7 +31,7 @@ struct QuizListTests {
     @Test func showsAnErrorWhenLoadingFails() async {
         struct Offline: Error {}
         let store = QuizStore(api: QuizAPI(fetchQuizzes: { throw Offline() }, create: { _, _ in throw Offline() }))
-        let list = TestViewStateProvider(of: QuizList()) { $0[QuizStore.self] = store }
+        let list = TestViewModel(of: QuizList()) { $0[QuizStore.self] = store }
 
         await list.trigger(.refreshRequested) { $0.isLoading = true }
         await list.receive(.loadFailed("Could not load quizzes.")) {
@@ -60,7 +60,7 @@ struct QuizListTests {
     }
 
     @Test func tappingAQuizOpensIt() async {
-        let list = TestViewStateProvider(of: QuizList()) { $0[QuizStore.self] = QuizStore(api: .instant) }
+        let list = TestViewModel(of: QuizList()) { $0[QuizStore.self] = QuizStore(api: .instant) }
         await list.trigger(.quizTapped(2))
         list.receiveNavigation(to: .quiz(id: 2))
         await list.finish()

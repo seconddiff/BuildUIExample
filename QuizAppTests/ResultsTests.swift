@@ -12,14 +12,14 @@ struct ResultsTests {
     }
 
     @Test func playAgain() async {
-        let results = TestViewStateProvider(of: Results(), initialState: .init(quizID: 1, score: 1, total: 2))
+        let results = TestViewModel(of: Results(), initialState: .init(quizID: 1, score: 1, total: 2))
         await results.trigger(.playAgainTapped)
         results.receiveNavigation(to: .quiz(id: 1))
         await results.finish()
     }
 
     @Test func done() async {
-        let results = TestViewStateProvider(of: Results(), initialState: .init(quizID: 1, score: 1, total: 2))
+        let results = TestViewModel(of: Results(), initialState: .init(quizID: 1, score: 1, total: 2))
         await results.trigger(.doneTapped)
         results.receiveNavigation(to: .previousScreen)
         await results.finish()

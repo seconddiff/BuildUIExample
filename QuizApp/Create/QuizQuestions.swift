@@ -95,50 +95,50 @@ struct QuizQuestions: Updater {
 }
 
 struct QuizQuestionsView: View {
-    @State var provider: ViewStateProviderOf<QuizQuestions>
+    @State var model: ViewModelOf<QuizQuestions>
 
     var body: some View {
         Form {
             Section("Questions") {
-                ForEach(provider.questions.indices, id: \.self) { index in
-                    Text(provider.questions[index].text)
+                ForEach(model.questions.indices, id: \.self) { index in
+                    Text(model.questions[index].text)
                 }
             }
             Section("New question") {
-                TextField("Question", text: provider.binding(\.questionText, onChange: QuizQuestions.Action.questionTextChanged))
+                TextField("Question", text: model.binding(\.questionText, onChange: QuizQuestions.Action.questionTextChanged))
                 ForEach(0..<3, id: \.self) { index in
-                    TextField("Answer \(index + 1)", text: provider.binding(\.answers[index]) {
+                    TextField("Answer \(index + 1)", text: model.binding(\.answers[index]) {
                         .answerChanged(index: index, text: $0)
                     })
                 }
-                Picker("Correct answer", selection: provider.binding(\.correctAnswer, onChange: QuizQuestions.Action.correctAnswerChanged)) {
+                Picker("Correct answer", selection: model.binding(\.correctAnswer, onChange: QuizQuestions.Action.correctAnswerChanged)) {
                     ForEach(0..<3, id: \.self) { Text("Answer \($0 + 1)").tag($0) }
                 }
-                Button("Add question") { provider.trigger(.addQuestionTapped) }
-                    .disabled(!provider.canAddQuestion)
+                Button("Add question") { model.trigger(.addQuestionTapped) }
+                    .disabled(!model.canAddQuestion)
             }
-            if let errorMessage = provider.errorMessage {
+            if let errorMessage = model.errorMessage {
                 Text(errorMessage).foregroundStyle(.red)
             }
         }
-        .navigationTitle(provider.title)
-        .navigationBarBackButtonHidden(provider.isSaving)   // leaving mid-save would strand the sheet
+        .navigationTitle(model.title)
+        .navigationBarBackButtonHidden(model.isSaving)   // leaving mid-save would strand the sheet
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                if provider.isSaving {
+                if model.isSaving {
                     ProgressView()
                 } else {
-                    Button("Save") { provider.trigger(.saveTapped) }
-                        .disabled(!provider.canSave)
+                    Button("Save") { model.trigger(.saveTapped) }
+                        .disabled(!model.canSave)
                 }
             }
         }
-        .onLoad { provider.trigger(.appeared) }
+        .onLoad { model.trigger(.appeared) }
     }
 }
 
 #Preview {
     NavigationStack {
-        QuizQuestionsView(provider: ViewStateProvider(of: QuizQuestions()))
+        QuizQuestionsView(model: ViewModel(of: QuizQuestions()))
     }
 }
