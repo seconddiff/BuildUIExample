@@ -39,6 +39,11 @@ xcodebuild test -scheme PlayImplementation -destination 'platform=iOS Simulator,
 | Results | State from the route, navigation the feature turns into "replace" and "start over" |
 | Sync banner | `Broadcast` events from a `SyncStore`, a component with its own view model inside a screen, hiding with a cancellable timer |
 | New quiz (a sheet, 2 steps) | A scoped store shared by the sheet's screens, bindings, `keepsRunningAfterClose` for saving, the list updating through `QuizStore` |
+| Loading and saving | The data layer: a `Server`, `QuizDTO`s the way the server sends them, a `QuizMapper`, and `QuizAPI.live(server:)`. Screens and stores only ever see `Quiz` |
+
+There is no real quiz server: `PretendBackend` answers the requests in JSON, after a short wait, so
+the app runs without one. Everything else is what a real app would ship; with a real server, only
+`Server.quizzes` changes.
 
 ## Modules
 
@@ -49,7 +54,7 @@ tested on its own:
 | Package | Holds | Depends on |
 |---|---|---|
 | `QuizKit` | The quiz model, the `Ticker`, and `QuizStore`, a `DependencyInterface` every feature reads | BuildUI |
-| `QuizKitImplementation` | `QuizStore`'s live value: the server. Only the app links it | `QuizKit` |
+| `QuizKitImplementation` | `QuizStore`'s live value and the data layer, in `Data/`, with its tests. Only the app links it | `QuizKit` |
 | `Quizzes` | `QuizzesRoute`, `QuizzesExit` | nothing |
 | `QuizzesImplementation` | The list, the sync store and banner, and their tests | `Quizzes`, `QuizKit` |
 | `Play` | `PlayRoute` | nothing |

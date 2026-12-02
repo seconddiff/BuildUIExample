@@ -26,5 +26,13 @@ let package = Package(
             ],
             swiftSettings: settings
         ),
+        .testTarget(
+            name: "QuizKitImplementationTests",
+            dependencies: [
+                "QuizKitImplementation",
+                .product(name: "QuizKit", package: "QuizKit"),
+            ],
+            swiftSettings: settings
+        ),
     ]
 )
