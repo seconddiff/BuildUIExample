@@ -8,7 +8,7 @@ options:
 packages:
   BuildUI:
     url: https://github.com/seconddiff/BuildUI
-    branch: main
+    from: 0.1.0
 
 settings:
   base:
