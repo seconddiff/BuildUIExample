@@ -4,3 +4,7 @@ QuizApp/Info.plist
 .DS_Store
 xcuserdata/
 DerivedData/
+
+# Each module package resolves its own dependencies when opened alone; the app pins versions.
+Modules/*/Package.resolved
+.swiftpm/

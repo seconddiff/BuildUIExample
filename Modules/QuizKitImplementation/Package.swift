@@ -1,0 +1,30 @@
+// swift-tools-version: 6.2
+import PackageDescription
+
+// Compiled like the app: main actor by default, with approachable concurrency.
+let settings: [SwiftSetting] = [
+    .defaultIsolation(MainActor.self),
+    .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+    .enableUpcomingFeature("InferIsolatedConformances"),
+]
+
+/// `QuizStore`'s live value: the server. Only the app links it, so features never do.
+let package = Package(
+    name: "QuizKitImplementation",
+    platforms: [.iOS(.v17)],
+    products: [.library(name: "QuizKitImplementation", targets: ["QuizKitImplementation"])],
+    dependencies: [
+        .package(url: "https://github.com/seconddiff/BuildUI", exact: "0.3.0"),
+        .package(path: "../QuizKit"),
+    ],
+    targets: [
+        .target(
+            name: "QuizKitImplementation",
+            dependencies: [
+                .product(name: "BuildUI", package: "BuildUI"),
+                .product(name: "QuizKit", package: "QuizKit"),
+            ],
+            swiftSettings: settings
+        ),
+    ]
+)

@@ -18,7 +18,17 @@ open QuizApp.xcodeproj
 
 Run `xcodegen` again after adding or removing files.
 
-`QuizAppTests` tests each screen's updater; `QuizAppUITests` taps through the app on a simulator.
+The feature packages in `Modules/` show up in Xcode under Package Dependencies.
+`remove-packages-group.py`, which `xcodegen` runs after generating, keeps them out of the file list.
+
+Testing the `QuizApp` scheme runs `QuizAppUITests`, which taps through the app on a simulator.
+Each module's unit tests are in its own package: open the package's folder in Xcode, such as
+`Modules/PlayImplementation`, and test it there, or from the command line:
+
+```sh
+cd Modules/PlayImplementation
+xcodebuild test -scheme PlayImplementation -destination 'platform=iOS Simulator,name=iPhone 16'
+```
 
 ## What it shows
 
@@ -26,7 +36,27 @@ Run `xcodegen` again after adding or removing files.
 |---|---|
 | Quiz list | A store with `Shared`, `.listen`, `.onLoad`, pull to refresh with `triggerAndWait`, navigation |
 | Play quiz | Reading a store in `update`, a countdown with `.listen` and `cancelInFlight`, a `Ticker` dependency tests control, `.merge` to stop the timer and navigate |
-| Results | State from the route, navigation the router turns into "replace" and "start over" |
+| Results | State from the route, navigation the feature turns into "replace" and "start over" |
 | Sync banner | `Broadcast` events from a `SyncStore`, a component with its own view model inside a screen, hiding with a cancellable timer |
 | New quiz (a sheet, 2 steps) | A scoped store shared by the sheet's screens, bindings, `keepsRunningAfterClose` for saving, the list updating through `QuizStore` |
 
+## Modules
+
+Each feature is split in two, following BuildUI's [modularization](https://github.com/seconddiff/BuildUI#modularization)
+guide, and every module is its own Swift package in `Modules/`, so it can be opened, built and
+tested on its own:
+
+| Package | Holds | Depends on |
+|---|---|---|
+| `QuizKit` | The quiz model, the `Ticker`, and `QuizStore`, a `DependencyInterface` every feature reads | BuildUI |
+| `QuizKitImplementation` | `QuizStore`'s live value: the server. Only the app links it | `QuizKit` |
+| `Quizzes` | `QuizzesRoute`, `QuizzesExit` | nothing |
+| `QuizzesImplementation` | The list, the sync store and banner, and their tests | `Quizzes`, `QuizKit` |
+| `Play` | `PlayRoute` | nothing |
+| `PlayImplementation` | Playing a quiz and its results, and their tests | `Play`, `QuizKit` |
+| `CreateQuiz` | `CreateQuizRoute` | nothing |
+| `CreateQuizImplementation` | The 2-step sheet and its draft store, and their tests | `CreateQuiz`, `QuizKit` |
+
+The app itself is only `AppRoute` and `AppView`, which shows each feature through its `Feature` entry
+point and decides where the features' exits lead. Every implementation module has a
+`FeatureStack` preview that runs the feature on its own.
