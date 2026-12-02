@@ -18,7 +18,11 @@ struct AppView: View {
         RouterStack(router) {
             QuizListView(provider: ViewStateProvider(of: QuizList()) { navigationAction in
                 switch navigationAction {
-                case .quiz(let id): router.push(.quiz(id: id))
+                case .quiz(let id):
+                    router.push(.quiz(id: id))
+                case .createQuiz:
+                    // A fresh draft, shared by the sheet's screens and gone when it closes.
+                    router.present(.createQuiz, withDependencies: { $0[QuizDraftStore.self] = QuizDraftStore() })
                 }
             })
         } destination: { route, router in
@@ -42,6 +46,19 @@ struct AppView: View {
                     switch navigationAction {
                     case .quiz(let id): router.path = [.quiz(id: id)]   // a fresh attempt
                     case .previousScreen: router.back()
+                    }
+                })
+            case .createQuiz:
+                QuizDetailsView(provider: ViewStateProvider(of: QuizDetails()) { navigationAction in
+                    switch navigationAction {
+                    case .questions: router.push(.createQuestions)
+                    case .previousScreen: router.back()   // the sheet's first screen: closes it
+                    }
+                })
+            case .createQuestions:
+                QuizQuestionsView(provider: ViewStateProvider(of: QuizQuestions()) { navigationAction in
+                    switch navigationAction {
+                    case .quizList: router.dismiss()
                     }
                 })
             }

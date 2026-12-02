@@ -16,10 +16,12 @@ struct QuizList: Updater {
         case loaded
         case loadFailed(String)
         case quizTapped(Quiz.ID)
+        case createTapped
     }
 
     enum NavigationAction: Equatable {
         case quiz(id: Quiz.ID)
+        case createQuiz
     }
 
     @Dependency(QuizStore.self) var quizStore
@@ -53,6 +55,8 @@ struct QuizList: Updater {
             return .none
         case .quizTapped(let id):
             return .navigate(to: .quiz(id: id))
+        case .createTapped:
+            return .navigate(to: .createQuiz)
         }
     }
 }
@@ -76,6 +80,9 @@ struct QuizListView: View {
             }
         }
         .navigationTitle("Quizzes")
+        .toolbar {
+            Button("New Quiz", systemImage: "plus") { provider.trigger(.createTapped) }
+        }
         .refreshable { await provider.triggerAndWait(.refreshRequested) }
         .onLoad {
             provider.trigger(.appeared)
