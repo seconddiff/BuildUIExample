@@ -67,6 +67,26 @@ struct ServerTests {
         await #expect(throws: DecodingError.self) { let _: [Item] = try await server.get("/items") }
     }
 
+    @Test func aPathWithDotSegmentsIsNeverSent() async {
+        let requests = Requests()
+        let server = server(status: 200, json: "[]", requests: requests)
+
+        for path in ["/users/../admin", "/users/./me", "/.."] {
+            await #expect(throws: ServerError.invalidRequest) { let _: [Item] = try await server.get(path) }
+        }
+        #expect(await requests.all.isEmpty)
+    }
+
+    @Test func queryValuesAreEncoded() async throws {
+        let requests = Requests()
+        let server = server(status: 200, json: "[]", requests: requests)
+
+        let _: [Item] = try await server.get("/items", query: ["name": "a&b=c", "page": "2"])
+
+        let request = try #require(await requests.all.first)
+        #expect(request.url?.absoluteString == "https://api.example.com/items?name=a%26b%3Dc&page=2")
+    }
+
     @Test func beingOfflineThrowsOffline() async {
         let server = Server(host: "api.example.com", send: { _ in throw URLError(.notConnectedToInternet) })
 
