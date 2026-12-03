@@ -14,7 +14,7 @@ let package = Package(
     platforms: [.iOS(.v17)],
     products: [.library(name: "QuizKitImplementation", targets: ["QuizKitImplementation"])],
     dependencies: [
-        .package(url: "https://github.com/seconddiff/BuildUI", exact: "0.3.1"),
+        .package(url: "https://github.com/seconddiff/BuildUI", exact: "0.3.2"),
         .package(path: "../Networking"),
         .package(path: "../PretendBackend"),
         .package(path: "../QuizKit"),
