@@ -46,6 +46,9 @@ struct QuizList: Updater {
                 }
             }
             .cancellable(id: "refresh", cancelInFlight: true)
+            // Pull to refresh cancels its task when the user lets go early. The load goes on, so
+            // `isLoading` always ends with `.loaded` or `.loadFailed`.
+            .keepsRunningAfterClose()
         case .quizzesChanged(let quizzes):
             state.quizzes = quizzes
             return .none
@@ -72,11 +75,21 @@ struct QuizListView: View {
     @State var model: ViewModelOf<QuizList>
 
     var body: some View {
-        List(model.quizzes) { quiz in
-            Button {
-                model.trigger(.quizTapped(quiz.id))
-            } label: {
-                LabeledContent(quiz.title, value: "\(quiz.questions.count) questions")
+        List {
+            if let errorMessage = model.errorMessage, !model.quizzes.isEmpty {
+                Label(errorMessage, systemImage: "wifi.slash")   // the list stays, a refresh failed
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(model.quizzes) { quiz in
+                Button {
+                    model.trigger(.quizTapped(quiz.id))
+                } label: {
+                    LabeledContent {
+                        Text("^[\(quiz.questions.count) question](inflect: true)")
+                    } label: {
+                        Text(quiz.title)
+                    }
+                }
             }
         }
         .overlay {
@@ -86,8 +99,11 @@ struct QuizListView: View {
                 } else if let errorMessage = model.errorMessage {
                     ContentUnavailableView(errorMessage, systemImage: "wifi.slash")
                 } else {
-                    ContentUnavailableView("No Quizzes", systemImage: "questionmark.circle",
-                                           description: Text("Tap + to create one."))
+                    ContentUnavailableView(
+                        "No Quizzes",
+                        systemImage: "questionmark.circle",
+                        description: Text("Tap + to create one.")
+                    )
                 }
             }
         }

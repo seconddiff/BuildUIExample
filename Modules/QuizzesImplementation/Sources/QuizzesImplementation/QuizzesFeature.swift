@@ -7,7 +7,12 @@ import SwiftUI
 public struct QuizzesFeature: Feature {
     public init() {}
 
-    public func view(for route: QuizzesRoute, router: FeatureRouter<QuizzesRoute, QuizzesExit>) -> some View {
+    /// The screen for `route`. Playing and creating quizzes are exits: the app decides where they
+    /// lead.
+    public func view(
+        for route: QuizzesRoute,
+        router: FeatureRouter<QuizzesRoute, QuizzesExit>
+    ) -> some View {
         switch route {
         case .list:
             QuizListView(model: ViewModel(of: QuizList()) { navigationAction in

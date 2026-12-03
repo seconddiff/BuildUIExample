@@ -30,6 +30,7 @@ struct QuizDetails: Updater {
             draftStore.draft.update { $0.title = title }
             return .none
         case .nextTapped:
+            guard state.canContinue else { return .none }
             return .navigate(to: .questions)
         case .cancelTapped:
             return .navigate(to: .previousScreen)

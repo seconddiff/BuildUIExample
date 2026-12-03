@@ -49,6 +49,24 @@ struct ServerTests {
         await #expect(throws: ServerError.status(404)) { let _: [Item] = try await server.get("/items") }
     }
 
+    @Test func anAnswerThatIsNotHTTPIsInvalid() async {
+        let response = URLResponse(
+            url: URL(filePath: "/"),
+            mimeType: nil,
+            expectedContentLength: 0,
+            textEncodingName: nil
+        )
+        let server = Server(host: "api.example.com", send: { _ in (Data(), response) })
+
+        await #expect(throws: ServerError.invalidResponse) { let _: [Item] = try await server.get("/items") }
+    }
+
+    @Test func JSONItCannotReadThrowsADecodingError() async {
+        let server = server(status: 200, json: #"[{"title": "Milk"}]"#)   // no "name"
+
+        await #expect(throws: DecodingError.self) { let _: [Item] = try await server.get("/items") }
+    }
+
     @Test func beingOfflineThrowsOffline() async {
         let server = Server(host: "api.example.com", send: { _ in throw URLError(.notConnectedToInternet) })
 

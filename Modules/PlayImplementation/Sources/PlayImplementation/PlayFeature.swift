@@ -7,6 +7,7 @@ import SwiftUI
 public struct PlayFeature: Feature {
     public init() {}
 
+    /// The screen for `route`: playing a quiz, or its results.
     public func view(for route: PlayRoute, router: FeatureRouter<PlayRoute, Never>) -> some View {
         switch route {
         case .quiz(let id):

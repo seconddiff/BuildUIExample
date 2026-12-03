@@ -1,5 +1,5 @@
 /// A quiz as the server sends it.
-nonisolated struct QuizDTO: Codable, Equatable, Sendable {
+nonisolated struct QuizDTO: Decodable, Equatable, Sendable {
     let id: Int
     let title: String
     let questions: [QuestionDTO]?   // left out when a quiz has none

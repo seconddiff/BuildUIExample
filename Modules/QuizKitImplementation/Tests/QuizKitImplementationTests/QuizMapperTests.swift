@@ -29,9 +29,25 @@ struct QuizMapperTests {
         #expect(throws: QuizAPIError.invalidData) { try QuizMapper.question(from: dto) }
     }
 
-    @Test func quizzesMapToTheServersFormatAndBack() throws {
-        for quiz in Quiz.samples {
-            #expect(try QuizMapper.quiz(from: QuizMapper.dto(from: quiz)) == quiz)
+    @Test func aNewQuizIsSentInTheServersFormat() throws {
+        /// What the server reads, in its own names.
+        struct Sent: Decodable, Equatable {
+            struct Question: Decodable, Equatable {
+                let text: String
+                let answers: [String]
+                let correctAnswerIndex: Int
+            }
+
+            let title: String
+            let questions: [Question]
         }
+        let question = Question(text: "Largest planet?", answers: ["Mars", "Jupiter"], correctAnswer: 1)
+
+        let json = try JSONEncoder().encode(QuizMapper.newQuiz(title: "Planets", questions: [question]))
+
+        #expect(try JSONDecoder().decode(Sent.self, from: json) == Sent(
+            title: "Planets",
+            questions: [Sent.Question(text: "Largest planet?", answers: ["Mars", "Jupiter"], correctAnswerIndex: 1)]
+        ))
     }
 }

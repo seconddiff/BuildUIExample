@@ -44,19 +44,14 @@ struct SyncBanner: Updater {
 
         case .hideTimerFired:
             state.status = .hidden
-            return .none
+            return .cancel(id: "hide")   // one tick is enough
         }
     }
 
     /// Hides the banner at the next tick, about a second from now.
     private func hideSoon() -> Command<Self> {
-        .run { [ticker] trigger in
-            for await _ in ticker.ticks() {
-                await trigger(.hideTimerFired)
-                return
-            }
-        }
-        .cancellable(id: "hide", cancelInFlight: true)
+        .listen(to: ticker.ticks(), onEach: { _ in .hideTimerFired })
+            .cancellable(id: "hide", cancelInFlight: true)
     }
 }
 
@@ -84,4 +79,10 @@ struct SyncBannerView: View {
         .animation(.default, value: model.status)
         .onLoad { model.trigger(.appeared) }
     }
+}
+
+#Preview {
+    let syncStore = SyncStore(api: .live)   // pretend: takes a moment, sometimes fails
+    SyncBannerView(model: ViewModel(of: SyncBanner(), withDependencies: { $0[SyncStore.self] = syncStore }))
+        .task { await syncStore.sync([]) }
 }

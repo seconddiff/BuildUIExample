@@ -12,7 +12,12 @@ public struct CreateQuizFeature: Feature {
         dependencies[QuizDraftStore.self] = QuizDraftStore()
     }
 
-    public func view(for route: CreateQuizRoute, router: FeatureRouter<CreateQuizRoute, Never>) -> some View {
+    /// The screen for `route`: one step of creating a quiz. Present the first step with
+    /// `newDraft(_:)`, so the steps share a fresh draft.
+    public func view(
+        for route: CreateQuizRoute,
+        router: FeatureRouter<CreateQuizRoute, Never>
+    ) -> some View {
         switch route {
         case .details:
             QuizDetailsView(model: ViewModel(of: QuizDetails()) { navigationAction in

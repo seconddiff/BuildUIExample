@@ -18,12 +18,12 @@ nonisolated enum QuizMapper {
         return Question(text: dto.text, answers: dto.answers, correctAnswer: dto.correctAnswerIndex)
     }
 
-    static func dto(from quiz: Quiz) -> QuizDTO {
-        QuizDTO(id: quiz.id, title: quiz.title, questions: quiz.questions.map(dto))
-    }
-
     static func dto(from question: Question) -> QuestionDTO {
-        QuestionDTO(text: question.text, answers: question.answers, correctAnswerIndex: question.correctAnswer)
+        QuestionDTO(
+            text: question.text,
+            answers: question.answers,
+            correctAnswerIndex: question.correctAnswer
+        )
     }
 
     static func newQuiz(title: String, questions: [Question]) -> NewQuizDTO {

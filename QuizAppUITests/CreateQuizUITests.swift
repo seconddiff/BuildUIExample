@@ -28,8 +28,11 @@ final class CreateQuizUITests: XCTestCase {
         app.buttons["Add question"].tap()
         XCTAssertTrue(app.staticTexts["Capital of Italy?"].waitForExistence(timeout: 2))
 
+        // Counted, not matched by title: newer iOS versions may show the back button without one.
+        let bar = app.navigationBars["Europe"]
+        XCTAssertEqual(bar.buttons.count, 2, "back and Save before saving")
         app.buttons["Save"].tap()
-        XCTAssertFalse(app.navigationBars["Europe"].buttons["New Quiz"].exists, "no going back mid-save")
+        XCTAssertEqual(bar.buttons.count, 0, "no going back mid-save, and Save shows progress")
         let europe = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Europe'")).firstMatch
         XCTAssertTrue(europe.waitForExistence(timeout: 5), "the sheet closes and the list shows the new quiz")
     }

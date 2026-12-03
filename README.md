@@ -23,11 +23,12 @@ The packages in `Modules/` show up in Xcode under Package Dependencies.
 
 Testing the `QuizApp` scheme runs `QuizAppUITests`, which taps through the app on a simulator.
 Each module's unit tests are in its own package: open the package's folder in Xcode, such as
-`Modules/PlayImplementation`, and test it there, or from the command line:
+`Modules/PlayImplementation`, and test it there, or from the command line, naming any iPhone
+simulator you have (`xcrun simctl list devices available` lists them):
 
 ```sh
 cd Modules/PlayImplementation
-xcodebuild test -scheme PlayImplementation -destination 'platform=iOS Simulator,name=iPhone 16'
+xcodebuild test -scheme PlayImplementation -destination 'platform=iOS Simulator,name=<an iPhone>'
 ```
 
 ## What it shows
@@ -43,8 +44,9 @@ xcodebuild test -scheme PlayImplementation -destination 'platform=iOS Simulator,
 
 There is no real quiz server: the `PretendBackend` package answers the requests in JSON, after a
 short wait, so the app runs without one. Like a real server, it shares no types with the app.
-Everything else is what a real app would ship. With a real server, `Server.quizzes` drops its
-`send`, and the `PretendBackend` package goes.
+The quiz data layer is what a real app would ship: with a real server, `Server.quizzes` drops its
+`send`, and the `PretendBackend` package goes. Syncing is pretend too, and simpler: `SyncAPI.live`
+waits a moment and sometimes fails, to show the banner, without a data layer of its own.
 
 ## Modules
 
@@ -57,13 +59,13 @@ tested on its own:
 | `QuizKit` | The quiz model, the `Ticker`, and `QuizStore`, a `DependencyInterface` every feature reads | BuildUI |
 | `Networking` | `Server`: builds requests, sends them, checks the answer and decodes it. Knows no quizzes | nothing |
 | `PretendBackend` | A stand-in for the quiz server, answering in JSON. Delete it once there is a real one | nothing |
-| `QuizKitImplementation` | `QuizStore`'s live value and the quiz data layer, in `Data/`, with its tests. Only the app links it | `QuizKit`, `Networking`, `PretendBackend` |
+| `QuizKitImplementation` | `QuizStore`'s live value and the quiz data layer, in `Data/`, with its tests. Only the app links it | BuildUI, `QuizKit`, `Networking`, `PretendBackend` |
 | `Quizzes` | `QuizzesRoute`, `QuizzesExit` | nothing |
-| `QuizzesImplementation` | The list, the sync store and banner, and their tests | `Quizzes`, `QuizKit` |
+| `QuizzesImplementation` | The list, the sync store and banner, and their tests | BuildUI, `Quizzes`, `QuizKit` |
 | `Play` | `PlayRoute` | nothing |
-| `PlayImplementation` | Playing a quiz and its results, and their tests | `Play`, `QuizKit` |
+| `PlayImplementation` | Playing a quiz and its results, and their tests | BuildUI, `Play`, `QuizKit` |
 | `CreateQuiz` | `CreateQuizRoute` | nothing |
-| `CreateQuizImplementation` | The 2-step sheet and its draft store, and their tests | `CreateQuiz`, `QuizKit` |
+| `CreateQuizImplementation` | The 2-step sheet and its draft store, and their tests | BuildUI, `CreateQuiz`, `QuizKit` |
 
 The app itself is only `AppRoute` and `AppView`, which shows each feature through its `Feature` entry
 point and decides where the features' exits lead. Every implementation module has a

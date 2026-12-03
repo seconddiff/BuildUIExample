@@ -65,27 +65,29 @@ struct CreateQuizTests {
 
     @Test func savingAddsTheQuizToTheStore() async {
         let draftStore = QuizDraftStore()
-        draftStore.draft.update { $0 = QuizDraft(title: "Europe", questions: [capital]) }
+        draftStore.draft.update { $0 = QuizDraft(title: " Europe  ", questions: [capital]) }
         let quizStore = QuizStore(api: .instant)
         quizStore.quizzes.update { $0 = Quiz.samples }
-        let questions = TestViewModel(of: QuizQuestions()) {
+        let questions = TestViewModel(of: QuizQuestions(), initialState: .init(questions: [capital])) {
             $0[QuizDraftStore.self] = draftStore
             $0[QuizStore.self] = quizStore
         }
 
         await questions.trigger(.saveTapped) { $0.isSaving = true }
+        await questions.trigger(.saveTapped)   // a second tap while saving: nothing happens
         await questions.receive(.saved) { $0.isSaving = false }
         questions.receiveNavigation(to: .quizList)
         await questions.finish()
 
-        #expect(quizStore.quizzes.value.last == Quiz(id: 3, title: "Europe", questions: [capital]))
+        #expect(quizStore.quizzes.value.last == Quiz(id: 3, title: "Europe", questions: [capital]))   // trimmed
     }
 
     @Test func aFailedSaveShowsAnError() async {
         struct Offline: Error {}
-        let questions = TestViewModel(of: QuizQuestions()) {
+        let failingStore = QuizStore(api: QuizAPI(fetchQuizzes: { [] }, create: { _, _ in throw Offline() }))
+        let questions = TestViewModel(of: QuizQuestions(), initialState: .init(questions: [capital])) {
             $0[QuizDraftStore.self] = QuizDraftStore()
-            $0[QuizStore.self] = QuizStore(api: QuizAPI(fetchQuizzes: { [] }, create: { _, _ in throw Offline() }))
+            $0[QuizStore.self] = failingStore
         }
 
         await questions.trigger(.saveTapped) { $0.isSaving = true }
@@ -94,5 +96,56 @@ struct CreateQuizTests {
             $0.errorMessage = "Could not save the quiz."
         }
         await questions.finish()
+    }
+
+    @Test func theChosenCorrectAnswerIsAdded() async {
+        let draftStore = QuizDraftStore()
+        let questions = TestViewModel(
+            of: QuizQuestions(),
+            initialState: .init(questionText: "Capital of Italy?", answers: ["Milan", "Turin", "Rome"])
+        ) {
+            $0[QuizDraftStore.self] = draftStore
+            $0[QuizStore.self] = QuizStore(api: .instant)
+        }
+
+        await questions.trigger(.correctAnswerChanged(2)) { $0.correctAnswer = 2 }
+        await questions.trigger(.addQuestionTapped) {
+            $0.questionText = ""
+            $0.answers = ["", "", ""]
+            $0.correctAnswer = 0
+        }
+
+        #expect(draftStore.draft.value.questions.first?.correctAnswer == 2)
+        await questions.finish()
+    }
+
+    @Test func anIncompleteQuestionIsNotAdded() async {
+        let draftStore = QuizDraftStore()
+        let questions = TestViewModel(of: QuizQuestions(), initialState: .init(questionText: "Capital of Italy?")) {
+            $0[QuizDraftStore.self] = draftStore
+            $0[QuizStore.self] = QuizStore(api: .instant)
+        }
+
+        await questions.trigger(.addQuestionTapped)   // no answers yet: nothing happens
+
+        #expect(draftStore.draft.value.questions.isEmpty)
+        await questions.finish()
+    }
+
+    @Test func nextNeedsATitle() async {
+        let details = TestViewModel(of: QuizDetails()) { $0[QuizDraftStore.self] = QuizDraftStore() }
+
+        await details.trigger(.titleChanged("  ")) { $0.title = "  " }
+        await details.trigger(.nextTapped)   // only spaces: nothing happens
+        await details.finish()
+    }
+
+    @Test func cancellingGoesBack() async {
+        let details = TestViewModel(of: QuizDetails()) { $0[QuizDraftStore.self] = QuizDraftStore() }
+
+        await details.trigger(.cancelTapped)
+
+        details.receiveNavigation(to: .previousScreen)
+        await details.finish()
     }
 }

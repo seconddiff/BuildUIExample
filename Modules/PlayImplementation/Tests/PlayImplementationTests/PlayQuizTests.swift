@@ -71,4 +71,40 @@ struct PlayQuizTests {
         play.receiveNavigation(to: .previousScreen)
         await play.finish()
     }
+
+    @Test func eachQuestionGetsTheWholeTime() async {
+        let (ticks, tick) = AsyncStream<Void>.makeStream()
+        let play = TestViewModel(of: PlayQuiz(), initialState: .init(quizID: 1)) {
+            $0[QuizStore.self] = loadedStore()
+            $0[Ticker.self] = Ticker(ticks: { ticks })
+        }
+
+        await play.trigger(.appeared) { $0.quiz = Quiz.samples[0] }
+        tick.yield()
+        await play.receive(.ticked) { $0.secondsLeft = PlayQuiz.secondsPerQuestion - 1 }
+        await play.trigger(.answerTapped(1)) {   // the next question starts with a full countdown
+            $0.score = 1
+            $0.questionIndex = 1
+            $0.secondsLeft = PlayQuiz.secondsPerQuestion
+        }
+
+        await play.trigger(.quitTapped)
+        play.receiveNavigation(to: .previousScreen)
+        await play.finish()
+    }
+
+    @Test func aQuizWithNoQuestionsGoesBack() async {
+        let empty = Quiz(id: 5, title: "Empty", questions: [])
+        let store = QuizStore(api: .instant)
+        store.quizzes.update { $0 = [empty] }
+        let play = TestViewModel(of: PlayQuiz(), initialState: .init(quizID: 5)) {
+            $0[QuizStore.self] = store
+            $0[Ticker.self] = .testValue
+        }
+
+        await play.trigger(.appeared) { $0.quiz = empty }
+
+        play.receiveNavigation(to: .previousScreen)
+        await play.finish()   // and no timer was started
+    }
 }

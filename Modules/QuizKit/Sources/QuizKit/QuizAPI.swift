@@ -19,7 +19,7 @@ public nonisolated struct QuizAPI: Sendable {
     /// Keeps quizzes in memory and answers at once, starting with the samples: for tests and
     /// previews. A new list each time, so tests never see each other's quizzes.
     public static var instant: QuizAPI {
-        let quizzes = QuizList()
+        let quizzes = InstantQuizzes()
         return QuizAPI(
             fetchQuizzes: { await quizzes.all },
             create: { await quizzes.add(title: $0, questions: $1) }
@@ -28,7 +28,7 @@ public nonisolated struct QuizAPI: Sendable {
 }
 
 /// The quizzes behind `QuizAPI.instant`.
-private actor QuizList {
+private actor InstantQuizzes {
     private(set) var all = Quiz.samples
 
     func add(title: String, questions: [Question]) -> Quiz {

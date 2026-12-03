@@ -62,6 +62,7 @@ struct QuizQuestions: Updater {
             return .none
 
         case .addQuestionTapped:
+            guard state.canAddQuestion else { return .none }
             let question = Question(
                 text: state.questionText,
                 answers: state.answers,
@@ -74,12 +75,14 @@ struct QuizQuestions: Updater {
             return .none
 
         case .saveTapped:
+            guard state.canSave else { return .none }   // a second tap while saving does nothing
             state.isSaving = true
             state.errorMessage = nil
             let draft = draftStore.draft.value
+            let title = draft.title.trimmingCharacters(in: .whitespaces)
             return .run { [quizStore] trigger in
                 do {
-                    _ = try await quizStore.add(title: draft.title, questions: draft.questions)
+                    _ = try await quizStore.add(title: title, questions: draft.questions)
                     await trigger(.saved)
                 } catch {
                     await trigger(.saveFailed("Could not save the quiz."))
@@ -133,7 +136,8 @@ struct QuizQuestionsView: View {
             }
         }
         .navigationTitle(model.title)
-        .navigationBarBackButtonHidden(model.isSaving)   // leaving mid-save would strand the sheet
+        .navigationBarBackButtonHidden(model.isSaving)   // no leaving mid-save: a failed save
+        .interactiveDismissDisabled(model.isSaving)      // would have no screen to show it on
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 if model.isSaving {
