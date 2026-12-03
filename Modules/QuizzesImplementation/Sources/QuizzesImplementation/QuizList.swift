@@ -67,6 +67,7 @@ struct QuizList: Updater {
             let quizzes = state.quizzes
             return .run { [syncStore] _ in await syncStore.sync(quizzes) }   // the banner shows how it goes
                 .cancellable(id: "sync", cancelInFlight: true)
+                .keepsRunningAfterClose()
         }
     }
 }

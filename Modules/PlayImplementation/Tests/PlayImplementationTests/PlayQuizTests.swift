@@ -27,7 +27,9 @@ struct PlayQuizTests {
             $0.questionIndex = 2
         }
         play.receiveNavigation(to: .results(quizID: 1, score: 1, total: 2))
-        await play.finish()   // the timer was stopped
+
+        await play.trigger(.answerTapped(0))   // a second tap while the results open: nothing
+        await play.finish()   // the timer was stopped, and the results were asked for once
     }
 
     @Test func runningOutOfTimeMovesOn() async {

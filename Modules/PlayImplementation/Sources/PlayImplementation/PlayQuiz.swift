@@ -43,12 +43,16 @@ struct PlayQuiz: Updater {
             return startTimer(&state)
 
         case .answerTapped(let answer):
-            if answer == state.question?.correctAnswer {
+            guard let question = state.question else {
+                return .none   // the quiz is over: a second tap while the results open
+            }
+            if answer == question.correctAnswer {
                 state.score += 1
             }
             return nextQuestion(&state)
 
         case .ticked:
+            guard state.question != nil else { return .none }
             state.secondsLeft -= 1
             return state.secondsLeft > 0 ? .none : nextQuestion(&state)   // time's up: no point
 
